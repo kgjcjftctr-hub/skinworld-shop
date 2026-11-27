@@ -18,8 +18,26 @@ import { ErrorDePedido, cambiarEstado, faltaMigracion, registrarCorreo, registra
 function direccionDe(metadata: Stripe.Metadata | null): DireccionDeEnvio | null {
   const datos = metadata ?? {};
 
+  // Recoger en el consultorio: sólo viajan el nombre y el teléfono de quien recoge.
+  if (datos.entrega === 'recoger') {
+    return {
+      nombre: datos.envio_nombre ?? '',
+      telefono: datos.envio_telefono ?? '',
+      codigoPostal: '',
+      estado: '',
+      municipio: '',
+      colonia: '',
+      calle: '',
+      numeroExterior: '',
+      numeroInterior: '',
+      referencias: '',
+      entrega: 'recoger',
+    };
+  }
+
   if (datos.envio_calle) {
     return {
+      entrega: 'domicilio',
       nombre: datos.envio_nombre ?? '',
       telefono: datos.envio_telefono ?? '',
       codigoPostal: datos.envio_cp ?? '',

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { Entrega } from '@/lib/envio';
 
 export interface ShippingAddress {
   nombre: string;
@@ -38,12 +39,18 @@ const REQUIRED_FIELDS: (keyof ShippingAddress)[] = [
   'numeroExterior',
 ];
 
-export function isShippingAddressComplete(address: ShippingAddress): boolean {
-  return REQUIRED_FIELDS.every((field) => address[field].trim().length > 0);
+/** Para recoger en el consultorio sólo hace falta saber quién recoge. */
+const REQUIRED_FIELDS_RECOGER: (keyof ShippingAddress)[] = ['nombre', 'telefono'];
+
+export function isShippingAddressComplete(address: ShippingAddress, entrega: Entrega = 'domicilio'): boolean {
+  const campos = entrega === 'recoger' ? REQUIRED_FIELDS_RECOGER : REQUIRED_FIELDS;
+  return campos.every((field) => address[field].trim().length > 0);
 }
 
 interface ShippingAddressStore {
   address: ShippingAddress;
+  entrega: Entrega;
+  setEntrega: (entrega: Entrega) => void;
   setAddress: (address: ShippingAddress) => void;
   updateField: (field: keyof ShippingAddress, value: string) => void;
   clearAddress: () => void;
@@ -53,10 +60,12 @@ export const useShippingAddress = create<ShippingAddressStore>()(
   persist(
     (set) => ({
       address: emptyShippingAddress,
+      entrega: 'domicilio',
+      setEntrega: (entrega) => set({ entrega }),
       setAddress: (address) => set({ address }),
       updateField: (field, value) =>
         set((state) => ({ address: { ...state.address, [field]: value } })),
-      clearAddress: () => set({ address: emptyShippingAddress }),
+      clearAddress: () => set({ address: emptyShippingAddress, entrega: 'domicilio' }),
     }),
     {
       name: 'skinworld-shipping-address',

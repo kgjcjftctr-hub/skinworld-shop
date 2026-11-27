@@ -1,4 +1,7 @@
 import { PaginaLegal, type SeccionLegal } from '@/components/legal-page';
+import { COSTO_DE_ENVIO, ENVIO_GRATIS_DESDE } from '@/lib/envio';
+import { CONSULTORIO } from '@/lib/consultorio';
+import { formatPrice } from '@/utils';
 
 export const metadata = {
   title: 'Envíos, Devoluciones y Reembolsos',
@@ -7,6 +10,16 @@ export const metadata = {
 };
 
 const secciones: SeccionLegal[] = [
+  {
+    titulo: 'Costo de envío y recolección en consultorio',
+    bloques: [
+      `El envío a domicilio tiene un costo de ${formatPrice(COSTO_DE_ENVIO)} MXN, IVA incluido, para cualquier destino dentro de la República Mexicana.`,
+      `El envío a domicilio es gratuito en pedidos cuyo importe en productos sea de ${formatPrice(ENVIO_GRATIS_DESDE)} MXN o más, IVA incluido, sin contar el envío.`,
+      `El cliente puede elegir, sin costo de envío, recoger su pedido en ${CONSULTORIO.nombre}, ubicado en ${CONSULTORIO.direccion}, en el horario del consultorio: ${CONSULTORIO.horario.join('; ')}.`,
+      `Skinworld avisará por correo electrónico cuando el pedido esté listo para recogerse. Para recibirlo se deberá indicar el número de pedido y el nombre de quien recoge. El pedido se conservará durante ${CONSULTORIO.diasParaRecoger} días naturales a partir de ese aviso.`,
+      'El costo de envío aplicable se muestra en el carrito antes de realizar el pago.',
+    ],
+  },
   {
     titulo: 'Procesamiento y entrega',
     bloques: [
@@ -92,7 +105,7 @@ export default function ShippingPage() {
   return (
     <PaginaLegal
       titulo="Política de Envíos, Devoluciones, Reembolsos y Cancelaciones"
-      actualizacion="2 de octubre de 2026"
+      actualizacion="27 de noviembre de 2026"
       secciones={secciones}
     />
   );

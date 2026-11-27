@@ -103,9 +103,37 @@ const PIDEN_DATOS: Estado[] = ['shipped', 'cancelled', 'refunded'];
 const referencia = (id: string) => id.slice(0, 8).toUpperCase();
 const editable = (estado: Estado) => ESTADOS_ABIERTOS.includes(estado);
 
+/** El cliente pidió recoger en el consultorio en lugar de envío a domicilio. */
+const esParaRecoger = (pedido: PedidoDelPanel) => pedido.shipping_address?.entrega === 'recoger';
+
+/** En un pedido para recoger, «Enviado» es «Listo para recoger» y «Entregado», «Recogido». */
+function etiquetaDe(pedido: PedidoDelPanel, estado: Estado) {
+  if (esParaRecoger(pedido)) {
+    if (estado === 'shipped') return 'Listo para recoger';
+    if (estado === 'delivered') return 'Recogido';
+  }
+  return ESTADOS[estado].etiqueta;
+}
+
+function accionHacia(pedido: PedidoDelPanel, estado: Estado) {
+  if (esParaRecoger(pedido)) {
+    if (estado === 'shipped') return 'Listo para recoger';
+    if (estado === 'delivered') return 'Marcar recogido';
+  }
+  return ACCION_HACIA[estado];
+}
+
+/** Etapas que piden escribir algo antes de guardarse en este pedido. */
+function pideDatos(pedido: PedidoDelPanel, estado: Estado) {
+  // Al marcar «Listo para recoger» no hay guía que capturar: se guarda directo.
+  if (estado === 'shipped' && esParaRecoger(pedido)) return false;
+  return PIDEN_DATOS.includes(estado);
+}
+
 function direccion(pedido: PedidoDelPanel) {
   const d = pedido.shipping_address;
   if (!d) return '—';
+  if (esParaRecoger(pedido)) return 'Lo recoge en el consultorio (sin envío)';
   const interior = d.numeroInterior ? ` Int. ${d.numeroInterior}` : '';
   return [
     `${d.calle ?? ''} ${d.numeroExterior ?? ''}${interior}`.trim(),
@@ -449,6 +477,11 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
             <span className="ml-2 font-accent text-xs font-semibold uppercase tracking-wider text-slate-400">
               {referencia(pedido.id)}
             </span>
+            {esParaRecoger(pedido) && (
+              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-semibold text-amber-900">
+                Recoge en consultorio
+              </span>
+            )}
           </p>
           <p className="text-sm text-slate-500">
             {formatDateMx(pedido.created_at)} · {pedido.customer_email || 'sin correo'}
@@ -456,7 +489,7 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
           </p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${COLOR_DE_ESTADO[pedido.status]}`}>
-          {ESTADOS[pedido.status].etiqueta}
+          {etiquetaDe(pedido, pedido.status)}
         </span>
       </div>
 
@@ -518,7 +551,7 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
       )}
 
       <p className="mb-4 text-sm text-slate-600">
-        <span className="font-semibold text-ink">Entregar en: </span>
+        <span className="font-semibold text-ink">{esParaRecoger(pedido) ? 'Entrega: ' : 'Entregar en: '}</span>
         {direccion(pedido)}
         {pedido.shipping_address?.referencias ? ` — ${pedido.shipping_address.referencias}` : ''}
       </p>
@@ -526,7 +559,7 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
       {!soloLectura && formulario && (
         <div className="mb-4 space-y-2 rounded-xl bg-slate-50 p-4">
           <p className="text-sm font-semibold text-ink">
-            {formulario === 'guia' ? 'Número de guía' : `${ACCION_HACIA[formulario]}`}
+            {formulario === 'guia' ? 'Número de guía' : accionHacia(pedido, formulario)}
           </p>
           {(formulario === 'shipped' || formulario === 'guia') && (
             <input
@@ -592,7 +625,15 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
               <button
                 key={a}
                 title={motivo ?? undefined}
-                onClick={() => (PIDEN_DATOS.includes(a) ? abrir(a) : acciones.cambiarEtapa(pedido, a))}
+                onClick={() =>
+                  pideDatos(pedido, a)
+                    ? abrir(a)
+                    : acciones.cambiarEtapa(
+                        pedido,
+                        a,
+                        a === 'shipped' && esParaRecoger(pedido) ? { nota: 'Listo para recoger en el consultorio.' } : {}
+                      )
+                }
                 disabled={enCurso || Boolean(motivo)}
                 className={
                   principal
@@ -601,11 +642,11 @@ function TarjetaDePedido({ pedido, acciones }: { pedido: PedidoDelPanel; accione
                 }
               >
                 {ocupado === `etapa-${pedido.id}` && principal && <Loader2 className="h-4 w-4 animate-spin" />}
-                {ACCION_HACIA[a]}
+                {accionHacia(pedido, a)}
               </button>
             );
           })}
-          {['preparing', 'shipped', 'delivered'].includes(pedido.status) && (
+          {!esParaRecoger(pedido) && ['preparing', 'shipped', 'delivered'].includes(pedido.status) && (
             <button
               onClick={() => abrir('guia')}
               disabled={enCurso}

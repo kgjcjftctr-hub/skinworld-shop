@@ -8,7 +8,7 @@ import { useCart } from '@/store/cart';
 import { useShippingAddress, isShippingAddressComplete } from '@/store/shipping-address';
 import { ShippingAddressForm } from '@/components/checkout/shipping-address-form';
 import { formatPrice } from '@/utils';
-import { COSTO_DE_ENVIO } from '@/lib/envio';
+import { ENVIO_GRATIS_DESDE, costoDeEnvio, faltaParaEnvioGratis } from '@/lib/envio';
 import { CANTIDAD_MAXIMA } from '@/lib/carrito';
 import { ShoppingBag, Trash2, ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
 
@@ -18,12 +18,17 @@ export default function CartPage() {
   const updateQuantity = useCart((state) => state.updateQuantity);
   const subtotal = useCart((state) => state.getTotalPrice());
   const shippingAddress = useShippingAddress((state) => state.address);
+  const entrega = useShippingAddress((state) => state.entrega);
   const [checkingOut, setCheckingOut] = useState(false);
-  const addressComplete = isShippingAddressComplete(shippingAddress);
+  const addressComplete = isShippingAddressComplete(shippingAddress, entrega);
+  const recoger = entrega === 'recoger';
+  const faltaDatos = recoger
+    ? 'Escribe el nombre y teléfono de quien recoge para continuar'
+    : 'Completa tu dirección de envío para continuar';
 
   const handleCheckout = async () => {
     if (!addressComplete) {
-      toast.error('Completa tu dirección de envío antes de pagar');
+      toast.error(recoger ? 'Escribe el nombre y teléfono de quien recoge' : 'Completa tu dirección de envío antes de pagar');
       return;
     }
 
@@ -35,6 +40,7 @@ export default function CartPage() {
         body: JSON.stringify({
           items: items.map((item) => ({ id: item.id, cartQuantity: item.cartQuantity })),
           shippingAddress,
+          entrega,
         }),
       });
 
@@ -55,8 +61,9 @@ export default function CartPage() {
   // subtotal ya incluye el 16% de IVA (priceWithIVA); aquí solo se
   // desglosa para mostrarlo, no se vuelve a sumar.
   const tax = subtotal - subtotal / 1.16;
-  const shipping = COSTO_DE_ENVIO;
+  const shipping = costoDeEnvio(subtotal, entrega);
   const total = subtotal + shipping;
+  const falta = faltaParaEnvioGratis(subtotal);
 
   const handleRemove = (id: string, name: string) => {
     removeItem(id);
@@ -198,11 +205,17 @@ export default function CartPage() {
                   <dd className="tabular-nums">{formatPrice(tax)}</dd>
                 </div>
                 <div className="flex justify-between text-sw-text">
-                  <dt>Envío</dt>
+                  <dt>{recoger ? 'Recoger en el consultorio' : 'Envío'}</dt>
                   <dd className="font-semibold tabular-nums text-sw-ink">
-                    {formatPrice(shipping)}
+                    {shipping === 0 ? 'Gratis' : formatPrice(shipping)}
                   </dd>
                 </div>
+                {!recoger && falta > 0 && (
+                  <p className="rounded-sw bg-sw-pink-pale/60 px-3 py-2 text-sw-xs text-sw-text">
+                    Te faltan <strong className="tabular-nums">{formatPrice(falta)}</strong> para el envío gratis
+                    (pedidos desde {formatPrice(ENVIO_GRATIS_DESDE)}).
+                  </p>
+                )}
               </dl>
 
               <div className="mt-5 flex items-baseline justify-between">
@@ -223,9 +236,7 @@ export default function CartPage() {
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </button>
               {!addressComplete && (
-                <p className="mt-3 text-center text-sw-small text-sw-muted">
-                  Completa tu dirección de envío para continuar
-                </p>
+                <p className="mt-3 text-center text-sw-small text-sw-muted">{faltaDatos}</p>
               )}
               <Link href="/tienda" className="sw-btn sw-btn-secondary mt-3 h-12 w-full">
                 Seguir comprando
@@ -238,9 +249,16 @@ export default function CartPage() {
 
       {/* Resumen fijo abajo en el celular */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sw-border bg-sw-warm-white/95 p-4 shadow-sw-md backdrop-blur lg:hidden">
+        {!recoger && falta > 0 && (
+          <p className="mb-2 text-sw-xs text-sw-text">
+            Te faltan <strong className="tabular-nums">{formatPrice(falta)}</strong> para el envío gratis
+          </p>
+        )}
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-sw-small font-semibold text-sw-ink">
-            Total <span className="font-normal text-sw-muted">(IVA incluido)</span>
+            Total <span className="font-normal text-sw-muted">
+              ({shipping === 0 ? 'envío gratis, ' : `incluye ${formatPrice(shipping)} de envío, `}IVA incluido)
+            </span>
           </span>
           <span className="text-xl font-semibold tabular-nums text-sw-ink">{formatPrice(total)}</span>
         </div>
@@ -253,9 +271,7 @@ export default function CartPage() {
           <span>{checkingOut ? 'Redirigiendo...' : 'Proceder al pago'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
-        {!addressComplete && (
-          <p className="mt-2 text-center text-sw-xs text-sw-muted">Completa tu dirección de envío para continuar</p>
-        )}
+        {!addressComplete && <p className="mt-2 text-center text-sw-xs text-sw-muted">{faltaDatos}</p>}
       </div>
     </div>
   );

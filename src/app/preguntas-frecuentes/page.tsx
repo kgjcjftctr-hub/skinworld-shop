@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { COSTO_DE_ENVIO } from '@/lib/envio';
+import { COSTO_DE_ENVIO, ENVIO_GRATIS_DESDE } from '@/lib/envio';
+import { CONSULTORIO } from '@/lib/consultorio';
+import { formatPrice } from '@/utils';
 
 export const metadata = {
   title: 'Preguntas Frecuentes',
@@ -9,7 +11,11 @@ export const metadata = {
 const faqs = [
   {
     q: '¿Cuánto cuesta el envío?',
-    a: `El envío cuesta ${COSTO_DE_ENVIO} pesos, el mismo monto para todos los pedidos y todos los destinos de la República Mexicana. Lo ves en el carrito antes de pagar.`,
+    a: `El envío a domicilio cuesta ${COSTO_DE_ENVIO} pesos a cualquier destino de la República Mexicana, y es gratis en pedidos desde ${formatPrice(ENVIO_GRATIS_DESDE)} en productos. Lo ves en el carrito antes de pagar.`,
+  },
+  {
+    q: '¿Puedo recoger mi pedido sin pagar envío?',
+    a: `Sí. En el carrito marca «Recoger en el consultorio» y no pagas envío. Lo recoges en ${CONSULTORIO.nombre}, ${CONSULTORIO.direccion}, en horario de consultorio (${CONSULTORIO.horario.join('; ')}). Te escribimos cuando esté listo; lleva tu número de pedido. Lo guardamos ${CONSULTORIO.diasParaRecoger} días.`,
   },
   {
     q: '¿Cuánto tarda en llegar mi pedido?',

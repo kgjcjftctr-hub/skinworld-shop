@@ -2,6 +2,8 @@ import 'server-only';
 import { formatPrice } from '@/utils';
 import { CORREO_TIENDA, SITIO, enviarCorreo, escaparHtml, plantilla } from '@/lib/correo';
 import { etiquetaDeEstado, type Estado } from '@/lib/estados-pedido';
+import { CONSULTORIO } from '@/lib/consultorio';
+import type { Entrega } from '@/lib/envio';
 
 export interface DireccionDeEnvio {
   nombre: string;
@@ -14,6 +16,8 @@ export interface DireccionDeEnvio {
   numeroExterior: string;
   numeroInterior: string;
   referencias: string;
+  /** Los pedidos anteriores no lo traen: se entregaban siempre a domicilio. */
+  entrega?: Entrega;
 }
 
 export interface ArticuloDelPedido {
@@ -41,9 +45,15 @@ export interface Pedido {
   stripe_payment_intent?: string | null;
 }
 
+/** El cliente pidió recoger su pedido en el consultorio. */
+export function esParaRecoger(pedido: Pick<Pedido, 'shipping_address'>): boolean {
+  return pedido.shipping_address?.entrega === 'recoger';
+}
+
 export function direccionEnUnaLinea(pedido: Pedido): string {
   const d = pedido.shipping_address;
   if (!d) return '';
+  if (esParaRecoger(pedido)) return `Recoge en ${CONSULTORIO.nombre}, ${CONSULTORIO.direccion}`;
   const interior = d.numeroInterior ? ` Int. ${d.numeroInterior}` : '';
   return [
     `${d.calle ?? ''} ${d.numeroExterior ?? ''}${interior}`.trim(),
@@ -81,6 +91,14 @@ function tablaDeProductos(pedido: Pedido) {
  * el teléfono sale únicamente en el aviso a la tienda, que es quien lo usa.
  */
 function bloqueDeEnvio(pedido: Pedido, { conTelefono = false } = {}) {
+  if (esParaRecoger(pedido)) {
+    return `<p style="margin:16px 0 4px;font-weight:700;color:#1c1c22;">Se recoge en</p>
+    <p style="margin:0;color:#4a4a55;">${escaparHtml(CONSULTORIO.nombre)}<br>${escaparHtml(CONSULTORIO.direccion)}</p>
+    <p style="margin:8px 0 0;color:#4a4a55;">Horario: ${CONSULTORIO.horario.map(escaparHtml).join(' · ')}</p>
+    <p style="margin:8px 0 0;color:#4a4a55;">Recoge: ${escaparHtml(pedido.shipping_name)}${
+      conTelefono && pedido.customer_phone ? ` · Tel. ${escaparHtml(pedido.customer_phone)}` : ''
+    }</p>`;
+  }
   return `<p style="margin:16px 0 4px;font-weight:700;color:#1c1c22;">Se entrega en</p>
     <p style="margin:0;color:#4a4a55;">${escaparHtml(pedido.shipping_name)}<br>${escaparHtml(direccionEnUnaLinea(pedido))}${
       conTelefono && pedido.customer_phone ? `<br>Tel. ${escaparHtml(pedido.customer_phone)}` : ''
@@ -112,7 +130,7 @@ export function correoPedidoNuevo(pedido: Pedido) {
         pagoPendiente
           ? 'con pago pendiente en Stripe. No lo pidas a MEPIEL hasta que el pago se acredite: te llegará otro aviso.'
           : 'pagado con Stripe. Está en «Recibido», listo para pedirse a MEPIEL.'
-      }</p>
+      }${esParaRecoger(pedido) ? ' <strong>El cliente lo recoge en el consultorio.</strong>' : ''}</p>
        ${tablaDeProductos(pedido)}
        ${bloqueDeEnvio(pedido, { conTelefono: true })}
        <p style="margin:16px 0 0;">Correo del cliente: ${escaparHtml(pedido.customer_email ?? '—')}</p>
@@ -131,7 +149,9 @@ export function correoConfirmacion(pedido: Pedido) {
     responderA: CORREO_TIENDA,
     html: plantilla(
       '¡Gracias por tu compra!',
-      `<p style="margin:0;">Ya recibimos tu pedido <strong>${referencia(pedido)}</strong>. Ahora confirmamos la disponibilidad de tus productos y te escribimos en cuanto esté confirmado y otra vez cuando salga a entrega.</p>
+      `<p style="margin:0;">Ya recibimos tu pedido <strong>${referencia(pedido)}</strong>. Ahora confirmamos la disponibilidad de tus productos y te escribimos en cuanto esté confirmado y otra vez ${
+        esParaRecoger(pedido) ? 'cuando esté listo para recoger' : 'cuando salga a entrega'
+      }.</p>
        ${tablaDeProductos(pedido)}
        ${bloqueDeEnvio(pedido)}
        <p style="margin:20px 0 0;">¿Necesitas factura? Pídela en <a href="${SITIO}/facturacion" style="color:#b08ba5;">skinworld.shop/facturacion</a> con la referencia <strong>${referencia(pedido)}</strong>, en el mismo mes de tu compra.</p>
@@ -199,9 +219,46 @@ const AVISOS: Partial<Record<Estado, Aviso>> = {
   },
 };
 
+/**
+ * En los pedidos que se recogen en el consultorio, «Enviado» significa que el
+ * pedido ya está ahí esperando y «Entregado», que el cliente pasó por él.
+ */
+const AVISOS_RECOGER: Partial<Record<Estado, Aviso>> = {
+  confirmed: {
+    asunto: 'Confirmamos tus productos',
+    titulo: 'Tus productos están confirmados',
+    texto: 'Ya confirmamos la disponibilidad de todos los productos de tu pedido. Te escribimos cuando esté listo para recoger en el consultorio.',
+  },
+  preparing: {
+    asunto: 'Estamos preparando tu pedido',
+    titulo: 'Estamos preparando tu pedido',
+    texto: 'Tu pedido ya se está preparando. Te escribimos en cuanto esté listo para recoger en el consultorio.',
+  },
+  shipped: {
+    asunto: 'Tu pedido está listo para recoger',
+    titulo: 'Tu pedido está listo para recoger',
+    texto: `Ya puedes pasar por tu pedido al consultorio. Lleva tu número de pedido y el nombre de quien recoge. Lo guardamos ${CONSULTORIO.diasParaRecoger} días a partir de hoy.`,
+    conDireccion: true,
+  },
+  delivered: {
+    asunto: 'Recogiste tu pedido',
+    titulo: '¡Gracias por recoger tu pedido!',
+    texto: 'Marcamos tu pedido como entregado en el consultorio. Si algo no está bien, respóndenos este correo y lo resolvemos.',
+  },
+};
+
+/** Nombre de la etapa tal como lo ve el cliente o la tienda, según cómo se entrega. */
+export function etiquetaDeEtapa(pedido: Pick<Pedido, 'shipping_address'>, etapa: Estado): string {
+  if (esParaRecoger(pedido)) {
+    if (etapa === 'shipped') return 'Listo para recoger';
+    if (etapa === 'delivered') return 'Recogido';
+  }
+  return etiquetaDeEstado(etapa);
+}
+
 /** Correo que se le manda al cliente en cada etapa. */
 export function correoEtapa(pedido: Pedido, etapa: Estado) {
-  const aviso = AVISOS[etapa];
+  const aviso = (esParaRecoger(pedido) ? AVISOS_RECOGER[etapa] : undefined) ?? AVISOS[etapa];
   if (!aviso) return null;
 
   return {
@@ -211,7 +268,7 @@ export function correoEtapa(pedido: Pedido, etapa: Estado) {
     html: plantilla(
       aviso.titulo,
       `<p style="margin:0;">${escaparHtml(aviso.texto)}</p>
-       <p style="margin:16px 0 0;">Pedido <strong>${referencia(pedido)}</strong> · ${escaparHtml(etiquetaDeEstado(etapa))}</p>
+       <p style="margin:16px 0 0;">Pedido <strong>${referencia(pedido)}</strong> · ${escaparHtml(etiquetaDeEtapa(pedido, etapa))}</p>
        ${aviso.conGuia ? bloqueDeGuia(pedido) : ''}
        ${tablaDeProductos(pedido)}
        ${aviso.conDireccion ? bloqueDeEnvio(pedido) : ''}`

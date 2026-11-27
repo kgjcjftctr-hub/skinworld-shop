@@ -1,7 +1,8 @@
 'use client';
 
 import { useShippingAddress, type ShippingAddress } from '@/store/shipping-address';
-import { Check, Loader2, MapPin } from 'lucide-react';
+import { CONSULTORIO } from '@/lib/consultorio';
+import { Check, Loader2, MapPin, Store } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const ESTADOS_MEXICO = [
@@ -60,6 +61,9 @@ const labelClass = 'mb-1.5 block text-sw-xs font-semibold text-sw-text';
 export function ShippingAddressForm() {
   const address = useShippingAddress((state) => state.address);
   const updateField = useShippingAddress((state) => state.updateField);
+  const entrega = useShippingAddress((state) => state.entrega);
+  const setEntrega = useShippingAddress((state) => state.setEntrega);
+  const recoger = entrega === 'recoger';
 
   const [datos, setDatos] = useState<DatosCodigoPostal | null>(null);
   const [busqueda, setBusqueda] = useState<Busqueda>('inactiva');
@@ -156,15 +160,44 @@ export function ShippingAddressForm() {
 
   return (
     <div className="rounded-sw-lg border border-sw-border p-6">
+      <label
+        htmlFor="envio-recoger"
+        className={`mb-5 flex cursor-pointer items-start gap-3 rounded-sw border p-4 transition-colors ${
+          recoger ? 'border-sw-pink-deep bg-sw-pink-pale/60' : 'border-sw-border bg-sw-white hover:border-sw-pink-deep/60'
+        }`}
+      >
+        <input
+          id="envio-recoger"
+          type="checkbox"
+          checked={recoger}
+          onChange={(e) => setEntrega(e.target.checked ? 'recoger' : 'domicilio')}
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-[4px] border-sw-border accent-[#8A2846]"
+        />
+        <span className="min-w-0">
+          <span className="block text-sw-small font-semibold text-sw-ink">
+            Recoger en el consultorio <span className="text-sw-pink-deep">· envío gratis</span>
+          </span>
+          <span className="mt-0.5 block text-sw-xs text-sw-muted">
+            Opcional. Lo recoges en {CONSULTORIO.nombre} y te avisamos por correo cuando esté listo.
+          </span>
+        </span>
+      </label>
+
       <div className="mb-4 flex items-center gap-2">
-        <MapPin className="h-4 w-4 text-sw-pink-deep" aria-hidden />
-        <h2 className="font-display text-lg font-semibold text-sw-ink">Dirección de envío</h2>
+        {recoger ? (
+          <Store className="h-4 w-4 text-sw-pink-deep" aria-hidden />
+        ) : (
+          <MapPin className="h-4 w-4 text-sw-pink-deep" aria-hidden />
+        )}
+        <h2 className="font-display text-lg font-semibold text-sw-ink">
+          {recoger ? 'Quién recoge el pedido' : 'Dirección de envío'}
+        </h2>
       </div>
 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="envio-nombre" className={labelClass}>Nombre de quien recibe</label>
+            <label htmlFor="envio-nombre" className={labelClass}>{recoger ? 'Nombre de quien recoge' : 'Nombre de quien recibe'}</label>
             <input
               id="envio-nombre"
               type="text"
@@ -189,6 +222,22 @@ export function ShippingAddressForm() {
           </div>
         </div>
 
+        {recoger ? (
+          <div className="rounded-sw bg-sw-surface p-4 text-sw-small text-sw-text">
+            <p className="font-semibold text-sw-ink">{CONSULTORIO.nombre}</p>
+            <p className="mt-1">{CONSULTORIO.direccion}</p>
+            <p className="mt-3 font-semibold text-sw-ink">Horario para recoger</p>
+            <ul className="mt-1">
+              {CONSULTORIO.horario.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sw-xs text-sw-muted">
+              Te escribimos cuando tu pedido esté listo. Llévate tu número de pedido; lo guardamos {CONSULTORIO.diasParaRecoger} días.
+            </p>
+          </div>
+        ) : (
+        <>
         <div>
           <label htmlFor="envio-cp" className={labelClass}>Código Postal</label>
           <div className="relative">
@@ -361,6 +410,8 @@ export function ShippingAddressForm() {
             className={inputClass}
           />
         </div>
+        </>
+        )}
       </div>
     </div>
   );
