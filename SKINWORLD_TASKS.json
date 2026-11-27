@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "project": "SkinWorld",
   "title": "Centro de tareas de SkinWorld",
-  "lastInspectedAt": "2026-10-28T15:29:14.111Z",
-  "lastInspectedBy": "Codex, verificación visual de migración",
+  "lastInspectedAt": "2026-11-27T12:00:00-06:00",
+  "lastInspectedBy": "Claude, envío y recolección en consultorio",
   "sourceOfTruth": "Este archivo es la fuente de verdad permanente. No se reemplaza por una lista nueva: las tareas se actualizan por su identificador estable y se conservan las terminadas y su historial. Cada tarea lleva detectedIn, el valor de lastInspectedAt de la inspección que la registró por primera vez; eso es lo que marca un hallazgo como nuevo. La página generada se publica como artefacto de Claude en artifactUrl; siempre se vuelve a publicar en esa misma dirección en lugar de crear un segundo Centro de tareas. Todo el contenido se escribe en español.",
   "statusDefinitions": {
     "pending": "Trabajo abierto que ya se detectó o se aceptó.",
@@ -293,7 +293,7 @@
       "priority": "P0",
       "status": "requires_verification",
       "detectedAt": "2026-09-30",
-      "updatedAt": "2026-10-27",
+      "updatedAt": "2026-11-24",
       "origin": [
         ".env.local (solo los nombres, no los valores)",
         "src/lib/stripe.ts",
@@ -327,6 +327,14 @@
         {
           "date": "2026-10-27",
           "note": "La dueña informa que ya hizo una compra real y salió bien. En la base consta: pedido del 26 de octubre de 2026 guardado por el webhook en producción, que la tienda llevó hasta «Entregado». Esa compra fue antes del flujo nuevo (SW-049), así que confirma pago, guardado y confirmación, pero no los correos de las etapas nuevas ni la cancelación o el reembolso; esos se verán con el siguiente pedido real."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "Auditoría previa al lanzamiento en producción: con un producto real (Isdin SPF30 Hydro Oil 200 Ml, $761) el carrito sumó $761 + $80 de envío = $841 con IVA desglosado de $104.97, y «Proceder al pago» abrió Stripe en modo real (sesión cs_live) por MXN 841.00 con foto y descripción; no se pagó. Regresar desde Stripe devolvió al carrito con el producto y la dirección. En el panel de Stripe, el destino del webhook https://www.skinworld.shop/api/stripe/webhook está activo, escucha 4 eventos y muestra 0 % de errores; la cuenta no tiene tareas pendientes y Payouts está activo otra vez (la revisión «Proporciona información sobre lo que vendes» se aprobó). Sigue faltando una compra real pequeña con el flujo nuevo (SW-049) más su reembolso para confirmar pedido, correos de etapas y cancelación; no se pudieron leer los registros de Vercel porque la conexión no tiene acceso al equipo del proyecto."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "Revisado a las 18:35 en Stripe (eventos y pagos de la cuenta Skinworld, la única) y en el correo de la dueña: no hay compra nueva desde la tienda; el único pago completado sigue siendo el del 26 de octubre ($679). La dueña confirma que esa es la compra de referencia, hecha antes del flujo de SW-049. La compra real pequeña con reembolso sigue pendiente."
         }
       ],
       "detectedIn": "2026-09-30T00:00:00-06:00"
@@ -469,7 +477,7 @@
       "priority": "P1",
       "status": "requires_verification",
       "detectedAt": "2026-09-30",
-      "updatedAt": "2026-10-27",
+      "updatedAt": "2026-11-24",
       "origin": [
         "src/app/page.tsx",
         "src/components/sections/featured-products.tsx",
@@ -499,6 +507,10 @@
         {
           "date": "2026-10-27",
           "note": "Revisado en producción después de los ajustes de hoy: la tienda muestra 1,592 productos; A.G.E. Reverse Day $1,891 coincide con la base; Sebium H2O tiene selector 100/250/500 Ml; Hyalu B5 Crema aparece agotado sin botón de compra. No se abrió el pago de Stripe en esta pasada."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "Revisado en producción: el precio de Isdin SPF30 Hydro Oil 200 Ml coincide en la ficha, el carrito y la página de pago de Stripe ($761 más $80 de envío = MXN 841.00). No se revisaron las tarjetas destacadas del inicio contra la base, así que no se cierra."
         }
       ],
       "detectedIn": "2026-09-30T00:00:00-06:00"
@@ -1641,7 +1653,7 @@
       "details": "Los productos nuevos se publicaron, por decisión de la dueña, sin foto (se ve «Imagen no disponible») ni descripción, con el nombre de la lista de precios en formato normal y sin acentos. 316 quedaron sin categoría porque su sección (limpiadores, hidratantes, antitranspirantes, lanzamientos…) no corresponde a ninguna de las 8 categorías de la tienda.",
       "doneWhen": "Los 504 productos que siguen sin descripción la tienen (MEPIEL no la trae para 489 y en 15 el nombre no coincidía con su código de barras), y los 5 sin foto en MEPIEL (Pilopeptan Shampoo Anticaida 250 Ml, S-mediderma Crema-gel Antioxidante 50 Ml, S-mediderma FPS50 Fotorreparador Gel-crema 50 Ml, Triclean Mousse 120 Ml, Valuge Valurea Emulsion Corporal 500 Ml) tienen foto aprobada.",
       "detectedAt": "2026-10-27",
-      "updatedAt": "2026-10-27",
+      "updatedAt": "2026-11-24",
       "detectedIn": "2026-10-27T12:10:00-06:00",
       "history": [
         {
@@ -1667,6 +1679,10 @@
         {
           "date": "2026-10-27",
           "note": "Se generó fuera del repositorio una lista de 778 fichas para revisión de descripciones, categorías, imágenes y coincidencias MEPIEL; no se modificaron datos de producto. La decisión sobre contenidos y precios sigue abierta."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "Recorridas las 67 páginas de /tienda en producción: 5 tarjetas muestran «Imagen no disponible»: A-Derma Exomega Gel-Crema Calmante Facial 40 Ml, Pilopeptan Shampoo Anticaida 250 Ml, S-mediderma Crema-gel Antioxidante 50 Ml, S-mediderma FPS50 Fotorreparador Gel-crema 50 Ml y Valuge Valurea Emulsion Corporal 500 Ml (Triclean Mousse ya no aparece sin foto). Exomega Gel-Crema es la primera tarjeta de la página 1 de la tienda, lo primero que ve cualquier comprador; la dueña compró una pieza a MEPIEL el 22/11/2026 y podría fotografiarla."
         }
       ]
     },
@@ -1792,7 +1808,7 @@
       "priority": "P2",
       "status": "requires_verification",
       "detectedAt": "2026-10-27",
-      "updatedAt": "2026-10-27",
+      "updatedAt": "2026-11-24",
       "detectedIn": "2026-10-27T14:25:00-06:00",
       "origin": [
         "src/app/api/stripe/webhook/route.ts"
@@ -1823,6 +1839,10 @@
         {
           "date": "2026-10-27",
           "note": "La página de regreso ya distingue pago pendiente de fallido en el cambio local y consulta si el pedido quedó registrado; las pruebas unitarias pasan. Siguen pendientes una prueba diferida controlada y la publicación."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "En la página de pago real de Stripe abierta durante la auditoría solo aparecieron tarjeta, Apple Pay y Link; no se ofreció OXXO ni transferencia, aunque el estado de la cuenta lista «Pagos con OXXO» como capacidad activa. Falta que la dueña confirme si quiere ofrecer OXXO; mientras no aparezca en el pago, el riesgo de pedidos diferidos no se presenta."
         }
       ]
     },
@@ -2001,7 +2021,7 @@
       "priority": "P2",
       "status": "in_progress",
       "detectedAt": "2026-10-27",
-      "updatedAt": "2026-10-27",
+      "updatedAt": "2026-11-24",
       "detectedIn": "2026-10-27T20:43:13-06:00",
       "origin": [
         "src/app/tienda/page.tsx",
@@ -2018,6 +2038,10 @@
         {
           "date": "2026-10-27",
           "note": "La tienda publicada respondió 200 con 24 productos en la primera y segunda página; falta medir el comportamiento en celular."
+        },
+        {
+          "date": "2026-11-24",
+          "note": "En producción, /tienda?pagina=1 a 67 respondieron 200 con 24 tarjetas por página (1,593 productos). Falta la medición en celular."
         }
       ]
     },
@@ -2045,6 +2069,167 @@
         {
           "date": "2026-10-27",
           "note": "Completado en producción: una ficha inexistente respondió 404; una ficha real respondió 200 con un bloque Product JSON-LD y oferta generada de los datos publicados."
+        }
+      ]
+    },
+    {
+      "id": "SW-059",
+      "title": "Biology AC Gel Espumoso 400 Ml se compró a MEPIEL pero no está en la tienda",
+      "kind": "requires_confirmation",
+      "category": "Operación",
+      "priority": "P2",
+      "status": "requires_verification",
+      "detectedAt": "2026-11-24",
+      "updatedAt": "2026-11-24",
+      "detectedIn": "2026-11-24T18:30:22-06:00",
+      "origin": [
+        "Pedido MEPIEL #32353 (correo del 22/11/2026)",
+        "Tabla products de Supabase",
+        "https://www.skinworld.shop/sitemap.xml"
+      ],
+      "details": "El pedido MEPIEL #32353 del 22/11/2026 incluyó BIOLOGY AC GEL ESPUMOSO PURIFICANTE 400ML (código de barras 3282770153002), pero el sitemap y la búsqueda de la tienda solo tienen la versión de 200 Ml ($559). Los otros cuatro productos del pedido sí están publicados: Exomega Gel-Crema 40 Ml $799, Novophane Shampoo 200 Ml $490, Isdin SPF30 Hydro Oil 200 Ml $761 y Eye Correct Duo 20 Ml $1,415.",
+      "doneWhen": "La dueña decide si publica la presentación de 400 Ml con su precio o si esa pieza se vende por otro medio.",
+      "history": [
+        {
+          "date": "2026-11-24",
+          "note": "Detectado en la auditoría previa al lanzamiento del 24/11/2026."
+        }
+      ]
+    },
+    {
+      "id": "SW-060",
+      "title": "La portada y la tienda no tienen imagen para compartir",
+      "kind": "improvement_suggestion",
+      "category": "SEO",
+      "priority": "P2",
+      "status": "pending",
+      "detectedAt": "2026-11-24",
+      "updatedAt": "2026-11-24",
+      "detectedIn": "2026-11-24T18:30:22-06:00",
+      "origin": [
+        "src/app/layout.tsx",
+        "src/app/page.tsx",
+        "src/app/tienda/page.tsx"
+      ],
+      "details": "En producción, https://www.skinworld.shop/ y /tienda no emiten og:image, así que al compartir el enlace por WhatsApp, Instagram o Facebook no aparece una vista previa con imagen. Las fichas de producto sí la tienen (la foto del producto) y su JSON-LD Product. La portada tampoco emite JSON-LD Organization.",
+      "doneWhen": "La portada y la tienda publican una imagen para compartir aprobada por la dueña y una prueba de vista previa del enlace la muestra.",
+      "history": [
+        {
+          "date": "2026-11-24",
+          "note": "Detectado en la auditoría previa al lanzamiento del 24/11/2026."
+        }
+      ]
+    },
+    {
+      "id": "SW-061",
+      "title": "Confirmar que los plazos de envío publicados incluyen pedir el producto a MEPIEL",
+      "kind": "requires_confirmation",
+      "category": "Contenido y legal",
+      "priority": "P2",
+      "status": "requires_verification",
+      "detectedAt": "2026-11-24",
+      "updatedAt": "2026-11-27",
+      "detectedIn": "2026-11-24T18:30:22-06:00",
+      "origin": [
+        "src/app/envios/page.tsx",
+        "src/app/preguntas-frecuentes/page.tsx",
+        "src/lib/estados-pedido.ts"
+      ],
+      "details": "La política de envíos dice que los pedidos se procesan a partir del siguiente día hábil y llegan en 1 a 3 días hábiles en CDMX y 3 a 5 en el resto del país; las preguntas frecuentes dicen que se procesan y envían al siguiente día hábil. El flujo de pedidos (SW-049) incluye la etapa «por confirmar con MEPIEL» porque la mayor parte del catálogo se compra a MEPIEL después de la venta. Si ese surtido tarda más de un día hábil, la promesa publicada no se cumple.",
+      "doneWhen": "La dueña confirma cuánto tarda MEPIEL en surtir y los plazos de la política, las preguntas frecuentes y los correos coinciden con ese tiempo.",
+      "history": [
+        {
+          "date": "2026-11-24",
+          "note": "Detectado en la auditoría previa al lanzamiento del 24/11/2026."
+        },
+        {
+          "date": "2026-11-27",
+          "note": "La dueña informa que MEPIEL le entrega sin costo las compras de más de $3,000 y que mandar cada pedido desde ahí le cuesta $120. Falta confirmar cuántos días tarda MEPIEL en surtir para ajustar los plazos publicados."
+        }
+      ]
+    },
+    {
+      "id": "SW-062",
+      "title": "La compilación local falla y no hay pruebas de los totales del carrito",
+      "kind": "improvement_suggestion",
+      "category": "Calidad del código",
+      "priority": "P3",
+      "status": "pending",
+      "detectedAt": "2026-11-24",
+      "updatedAt": "2026-11-24",
+      "detectedIn": "2026-11-24T18:30:22-06:00",
+      "origin": [
+        ".env.local (solo los nombres, no los valores)",
+        "src/lib/supabase.ts",
+        "src/app/sitemap.ts",
+        "src/app/carrito/page.tsx",
+        "src/app/api/checkout/route.ts",
+        "tests/"
+      ],
+      "details": "En la auditoría, npm run type-check, npm run lint y npm test pasaron (9 pruebas), pero npm run build falló al generar /sitemap.xml con «supabaseUrl is required» porque .env.local está vacío (0 bytes) en esta computadora; producción compila en Vercel con sus propias variables. Las 9 pruebas cubren la confirmación del pago, la sesión del panel y la sección de necesidades; ninguna cubre el cálculo del total, el IVA desglosado ni el envío.",
+      "doneWhen": ".env.local tiene las variables de prueba necesarias (o la compilación local no depende de la base) y existen pruebas del total, el IVA y el envío que pasan.",
+      "history": [
+        {
+          "date": "2026-11-24",
+          "note": "Detectado en la auditoría previa al lanzamiento del 24/11/2026."
+        }
+      ]
+    },
+    {
+      "detectedAt": "2026-11-27",
+      "updatedAt": "2026-11-27",
+      "detectedIn": "2026-11-27T12:00:00-06:00",
+      "id": "SW-063",
+      "title": "Envío de $120, envío gratis desde $1,500 y recoger en el consultorio",
+      "kind": "improvement_suggestion",
+      "category": "Tienda en línea",
+      "priority": "P1",
+      "status": "in_progress",
+      "origin": [
+        "src/lib/envio.ts",
+        "src/lib/consultorio.ts",
+        "src/store/shipping-address.ts",
+        "src/components/checkout/shipping-address-form.tsx",
+        "src/app/carrito/page.tsx",
+        "src/app/api/checkout/route.ts",
+        "src/app/api/stripe/webhook/route.ts",
+        "src/lib/pedidos.ts",
+        "src/app/admin/pedidos/pedidos-client.tsx",
+        "src/app/envios/page.tsx",
+        "src/app/preguntas-frecuentes/page.tsx",
+        "docs/envio-gratis.md",
+        "tests/envio.test.mjs"
+      ],
+      "details": "Pedido de la dueña: el envío a domicilio cuesta $120 (lo que le cobra mandarlo), es gratis desde $1,500 en productos (calculado con el costo y precio de 1,662 productos para que ningún pedido pierda dinero salvo los de margen menor a 13.7 %; ver docs/envio-gratis.md) y hay una casilla opcional para recoger sin costo en Grupo Médico Pediátrico Lomas de Chapultepec (Acueducto Río Hondo 30, piso 3, Lomas Virreyes, CP 11000). En el panel, los pedidos para recoger se marcan «Recoge en consultorio» y el botón «Listo para recoger» le manda un correo al cliente; «Marcar recogido» cierra el pedido. No requiere migración: usa la etapa «Enviado» con nota y guarda la forma de entrega dentro de shipping_address.",
+      "doneWhen": "La dueña aprueba textos y monto, se publica, y en producción un pedido a domicilio de menos de $1,500 cobra $120, uno de $1,500 o más no cobra envío, y un pedido para recoger se paga sin envío, aparece marcado en el panel y su cliente recibe el correo «Tu pedido está listo para recoger».",
+      "history": [
+        {
+          "date": "2026-11-27",
+          "note": "Hecho en la rama envio-recoger-consultorio, sin commit ni publicación. Tipos y lint pasan; 14 pruebas pasan (5 nuevas de la regla de envío). Revisado en el navegador local a escritorio y 375 px: el carrito cobra $120 y avisa «Te faltan $739» con un producto de $761; con la casilla marcada el envío dice «Gratis», el total baja a $761 y sólo pide nombre y teléfono; sin desbordes ni errores de consola. Política de envíos y preguntas frecuentes muestran el costo, el monto y la recolección. El pago con Stripe, el webhook, el panel y los correos no se pudieron probar en local porque .env.local está vacío (SW-062)."
+        }
+      ]
+    },
+    {
+      "detectedAt": "2026-11-27",
+      "updatedAt": "2026-11-27",
+      "detectedIn": "2026-11-27T12:00:00-06:00",
+      "id": "SW-064",
+      "title": "Productos que se venden casi a costo",
+      "kind": "requires_confirmation",
+      "category": "Tienda en línea",
+      "priority": "P2",
+      "status": "requires_verification",
+      "origin": [
+        "~/Downloads/skinworld_precios_mepiel_y_skinworld.xlsx",
+        "Tabla products de Supabase",
+        "docs/envio-gratis.md"
+      ],
+      "details": "Al calcular el envío gratis se encontraron 14 productos con margen menor a 14 % sobre su precio: S-retises Nanopeel 1% 15 G ($1,386 con costo de $1,385, margen 0.1 %), la línea Pilexil (7.9–9.0 %), Leti AT4 (9.2–10.5 %) y Eucerin HF +elasticity Night Care 50 Ml (9.0 %). Con la comisión de Stripe casi no dejan ganancia aun cobrando envío, y con envío gratis pierden.",
+      "doneWhen": "La dueña decide el precio de esos productos (subirlo, dejarlo o retirarlo) y el catálogo refleja la decisión.",
+      "history": [
+        {
+          "date": "2026-11-27",
+          "note": "Detectado al cruzar costo MEPIEL y precio Skinworld de 1,662 productos para el cálculo del envío gratis."
         }
       ]
     }
@@ -2285,6 +2470,14 @@
     {
       "date": "2026-09-30",
       "summary": "Primera auditoría completa del código: 13 tareas registradas con identificador estable; la revisión de tipos y la compilación de producción pasaron; no existía un registro de tareas previo."
+    },
+    {
+      "date": "2026-11-24",
+      "summary": "Auditoría previa al lanzamiento. En producción respondieron las 1,605 direcciones del sitemap, la compra abrió Stripe en modo real con el total correcto ($841) sin pagar, el webhook está activo con 0 % de errores y Stripe aprobó la revisión de la cuenta (transferencias activas). Tipos, lint y pruebas pasan; la compilación local falla por falta de variables. Actualizadas SW-009, SW-013, SW-046, SW-050 y SW-057; nuevas SW-059 a SW-062. Sigue abierto el P0 SW-009 hasta una compra real pequeña con reembolso."
+    },
+    {
+      "date": "2026-11-27",
+      "summary": "En la rama envio-recoger-consultorio, sin publicar: envío de $120, envío gratis desde $1,500 (cálculo con el margen real de 1,662 productos) y casilla para recoger en el consultorio con aviso «Listo para recoger» desde el panel (SW-063). Se registraron 14 productos que se venden casi a costo (SW-064)."
     }
   ],
   "artifactUrl": "https://claude.ai/artifact/Qwf9iMDiXHALkTyGQa79Qx"
