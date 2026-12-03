@@ -55,13 +55,10 @@ export function Header() {
   }, [isMenuOpen]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // En el inicio el encabezado flota sobre la intro cinematográfica, aparece
-  // al final de la escena y su logo recibe a la mariposa (ver styles/intro.css).
-  const enInicio = pathname === '/';
 
   return (
     <>
-      {!enInicio && <BarraDeAvisos />}
+      <BarraDeAvisos />
 
       {/* La altura baja de 72 a 60 px al hacer scroll; el margen inferior crece
           lo mismo, así el contenido de la página no brinca. */}

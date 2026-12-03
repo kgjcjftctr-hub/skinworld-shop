@@ -125,6 +125,14 @@ textarea::placeholder {
   @apply text-sw-muted/80;
 }
 
+/* La franja de avisos no va en el inicio. Se oculta con CSS y no según la
+   ruta: al regenerarse la portada (ISR) el servidor no siempre ve "/", y si el
+   HTML del servidor y el del navegador difieren, la franja del servidor queda
+   suelta en <body> y se duplica al navegar a otra página. */
+body:has(.sw-intro) .sw-barra-avisos {
+  display: none;
+}
+
 /* Piezas compartidas de Skinworld V1 */
 @layer components {
   .sw-container {

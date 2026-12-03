@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "project": "SkinWorld",
   "title": "Centro de tareas de SkinWorld",
-  "lastInspectedAt": "2026-11-27T13:00:00-06:00",
-  "lastInspectedBy": "Claude, verificación en producción del envío",
+  "lastInspectedAt": "2026-12-02T13:30:00-06:00",
+  "lastInspectedBy": "Claude, corrección de la franja de avisos duplicada",
   "sourceOfTruth": "Este archivo es la fuente de verdad permanente. No se reemplaza por una lista nueva: las tareas se actualizan por su identificador estable y se conservan las terminadas y su historial. Cada tarea lleva detectedIn, el valor de lastInspectedAt de la inspección que la registró por primera vez; eso es lo que marca un hallazgo como nuevo. La página generada se publica como artefacto de Claude en artifactUrl; siempre se vuelve a publicar en esa misma dirección en lugar de crear un segundo Centro de tareas. Todo el contenido se escribe en español.",
   "statusDefinitions": {
     "pending": "Trabajo abierto que ya se detectó o se aceptó.",
@@ -2236,6 +2236,31 @@
           "note": "Detectado al cruzar costo MEPIEL y precio Skinworld de 1,662 productos para el cálculo del envío gratis."
         }
       ]
+    },
+    {
+      "detectedAt": "2026-12-02",
+      "updatedAt": "2026-12-02",
+      "detectedIn": "2026-12-02T13:30:00-06:00",
+      "id": "SW-065",
+      "title": "La franja de avisos sale dos veces al entrar desde el inicio",
+      "kind": "detected_problem",
+      "category": "Tienda en línea",
+      "priority": "P1",
+      "status": "in_progress",
+      "origin": [
+        "src/components/header.tsx",
+        "src/components/barra-avisos.tsx",
+        "src/styles/globals.css",
+        "src/app/page.tsx"
+      ],
+      "details": "Quien entra por el inicio y luego abre la tienda o un producto ve dos veces la franja rosa «Precios en pesos mexicanos (MXN) · Productos 100% originales». La portada se regenera en el servidor cada hora (ISR) y en esa regeneración el encabezado no reconoce la ruta «/», así que el HTML trae la franja; el navegador sí sabe que es el inicio y no la dibuja. Al no coincidir, React deja la franja del servidor suelta en <body> y, al navegar a otra página, agrega la suya: quedan dos. Reproducido en producción el 2 de diciembre: el HTML de la portada trae la franja y, tras navegar a /tienda, el <body> tiene dos.",
+      "doneWhen": "En producción, después de abrir el inicio y navegar a la tienda y a un producto, hay una sola franja; en el inicio no se ve ninguna; la consola no muestra error de hidratación.",
+      "history": [
+        {
+          "date": "2026-12-02",
+          "note": "Reportado por la dueña con captura de Fucicort Crema 15 G. Corregido en el código: la franja se pinta siempre y el CSS la oculta cuando la página tiene la intro del inicio (body:has(.sw-intro)), así servidor y navegador dibujan lo mismo. Verificado en local: /envios y /preguntas-frecuentes con una sola franja tras navegar, oculta al haber intro; type-check, lint y 17 pruebas sin errores. Falta publicar y comprobar en producción."
+        }
+      ]
     }
   ],
   "recentChanges": [
@@ -2486,6 +2511,10 @@
     {
       "date": "2026-11-27",
       "summary": "Publicados el envío de $120, el envío gratis desde $1,500 y la opción de recoger en el consultorio; los tres cobros se verificaron en Stripe en modo real sin pagar (SW-063). Falta un pedido real para recoger."
+    },
+    {
+      "date": "2026-12-02",
+      "summary": "Corregida en el código la franja de avisos duplicada al entrar desde el inicio (SW-065); falta publicarla y verificarla en producción."
     }
   ],
   "artifactUrl": "https://claude.ai/artifact/Qwf9iMDiXHALkTyGQa79Qx"
