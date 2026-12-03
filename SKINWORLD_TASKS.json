@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "project": "SkinWorld",
   "title": "Centro de tareas de SkinWorld",
-  "lastInspectedAt": "2026-12-02T13:30:00-06:00",
-  "lastInspectedBy": "Claude, corrección de la franja de avisos duplicada",
+  "lastInspectedAt": "2026-12-02T14:00:00-06:00",
+  "lastInspectedBy": "Claude, verificación en producción de la franja de avisos",
   "sourceOfTruth": "Este archivo es la fuente de verdad permanente. No se reemplaza por una lista nueva: las tareas se actualizan por su identificador estable y se conservan las terminadas y su historial. Cada tarea lleva detectedIn, el valor de lastInspectedAt de la inspección que la registró por primera vez; eso es lo que marca un hallazgo como nuevo. La página generada se publica como artefacto de Claude en artifactUrl; siempre se vuelve a publicar en esa misma dirección en lugar de crear un segundo Centro de tareas. Todo el contenido se escribe en español.",
   "statusDefinitions": {
     "pending": "Trabajo abierto que ya se detectó o se aceptó.",
@@ -2246,7 +2246,7 @@
       "kind": "detected_problem",
       "category": "Tienda en línea",
       "priority": "P1",
-      "status": "in_progress",
+      "status": "completed",
       "origin": [
         "src/components/header.tsx",
         "src/components/barra-avisos.tsx",
@@ -2259,6 +2259,10 @@
         {
           "date": "2026-12-02",
           "note": "Reportado por la dueña con captura de Fucicort Crema 15 G. Corregido en el código: la franja se pinta siempre y el CSS la oculta cuando la página tiene la intro del inicio (body:has(.sw-intro)), así servidor y navegador dibujan lo mismo. Verificado en local: /envios y /preguntas-frecuentes con una sola franja tras navegar, oculta al haber intro; type-check, lint y 17 pruebas sin errores. Falta publicar y comprobar en producción."
+        },
+        {
+          "date": "2026-12-02",
+          "note": "Publicado en producción (commit 599f90c, desplegado en Vercel en ~80 s). Verificado en www.skinworld.shop: en el inicio la franja existe pero está oculta; al navegar a /tienda y a un producto (A-DERMA Exomega) hay una sola franja visible; la consola no muestra errores. Como la franja ya no depende de la ruta, la regeneración ISR de la portada no puede volver a duplicarla."
         }
       ]
     }
@@ -2515,6 +2519,10 @@
     {
       "date": "2026-12-02",
       "summary": "Corregida en el código la franja de avisos duplicada al entrar desde el inicio (SW-065); falta publicarla y verificarla en producción."
+    },
+    {
+      "date": "2026-12-02",
+      "summary": "Publicada y verificada en producción la corrección de la franja de avisos duplicada: una sola franja al navegar desde el inicio (SW-065)."
     }
   ],
   "artifactUrl": "https://claude.ai/artifact/Qwf9iMDiXHALkTyGQa79Qx"
